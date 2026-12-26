@@ -5,6 +5,19 @@
 // Pisahkan penyimpanan browser dari aplikasi lain
 for (const f of ['getItem', 'setItem', 'removeItem']) { const asli = Storage.prototype[f]; Storage.prototype[f] = function (k, ...a) { return asli.call(this, 'smk:' + k, ...a); }; }
 </script>
+<script>
+// Mode HP Ringan: dibaca paling awal supaya semua skrip di bawahnya ikut hemat.
+(() => {
+  let on = false; try { on = localStorage.getItem('hemat') === '1'; } catch {}
+  window.HEMAT = on;
+  if (!on) return;
+  document.documentElement.classList.add('hemat');
+  const mm = window.matchMedia.bind(window);
+  window.matchMedia = q => mm(/prefers-reduced-motion:\s*reduce/.test(q) ? 'all' : q);
+  const gerak = Element.prototype.animate;
+  if (gerak) Element.prototype.animate = function (k) { return gerak.call(this, k, { duration: 1, fill: 'none' }); };
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>
@@ -1609,7 +1622,7 @@ async function muatModel() {
 }
 async function nyalakan() {
   try {
-    kamera = kamera || await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+    kamera = kamera || await navigator.mediaDevices.getUserMedia({ video: window.HEMAT ? { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 15 } } : { facingMode: 'user' } });
     $('vPindai').srcObject = $('vDaftar').srcObject = kamera;
   } catch { Swal.fire('Kamera tidak bisa dibuka', 'Buka lewat HTTPS dan izinkan kamera.', 'warning'); }
 }
@@ -2058,7 +2071,7 @@ api = async (aksi, data) => {
 (() => {
   let jalan = false, putaran = 0;
   const jeda = ms => new Promise(r => setTimeout(r, ms));
-  const opsi = () => new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 });
+  const opsi = () => new faceapi.TinyFaceDetectorOptions({ inputSize: window.HEMAT ? 256 : 320, scoreThreshold: 0.45 });
   const video = $('vPindai');
   const aktif = n => jalan && n === putaran && $('pindai').classList.contains('active');
 
@@ -2651,7 +2664,7 @@ body.sisi-ringkas .btn-logout{font-size:0}body.sisi-ringkas .btn-logout i{font-s
 
   if (!diam) (function jalan(t = 0) {
     requestAnimationFrame(jalan);
-    if (t - lalu < 15 || !chart?.ctx || !terlihat(chart.canvas) || $('sapa') || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
+    if (window.HEMAT || t - lalu < 33 || !chart?.ctx || !terlihat(chart.canvas) || $('sapa') || document.hidden || scanAktif || !$('beranda').classList.contains('active')) return;
     lalu = t;
     maju = Math.min(1, (t % 6000) / 4500);
     chart.draw();
@@ -2757,7 +2770,7 @@ body.sisi-hp #menu .nav-link{justify-content:flex-start;padding-left:16px}body.s
   $('gDonat').onpointerleave = $('gDonat').onpointercancel = () => tahan = false;
   (function jalan(t = 0) {
     requestAnimationFrame(jalan);
-    if (t - lalu < 15 || document.hidden || !$('beranda').classList.contains('active')) return;
+    if (t - lalu < (window.HEMAT ? 1000 : 33) || document.hidden || !$('beranda').classList.contains('active')) return;
     lalu = t;
     const w = new Date(Date.now() + 7 * 3600e3);
     const d = w.getUTCSeconds() + (diam ? 0 : w.getUTCMilliseconds() / 1000), m = w.getUTCMinutes() + d / 60, j = w.getUTCHours() % 12 + m / 60;
@@ -3419,20 +3432,21 @@ body.menu-hilang #app .main-content{margin-left:0!important}
         statusServer('Server Terhubung', true);
         guru = d.guru;
         localStorage.setItem('daftarGuru', JSON.stringify(guru));
-        ['piket1'].forEach((id, n) => {
+        ['piket1', 'piket2'].forEach((id, n) => {
           const pilih = el(id), lama = pilih.value;
-          pilih.innerHTML = opsi('Petugas piket');
+          pilih.innerHTML = opsi('Petugas piket ' + (n + 1));
           pilih.value = guru.includes(lama) ? lama : '';
         });
       };
       const h = await Swal.fire({
         title: 'Assalamu’alaikum, Bapak/Ibu Guru 🙏',
-        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini.</p>`,
+        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini. Petugas 2 boleh dikosongkan.</p>`,
         confirmButtonText: 'Masuk ke beranda ✨', customClass: { popup: 'popPiket' }, allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { isiNama(); },
         preConfirm: () => {
-          const a = el('piket1').value;
-          if (!a) return Swal.showValidationMessage('Pilih nama petugas piket');
-          return [a];
+          const a = el('piket1').value, b = el('piket2').value;
+          if (!a) return Swal.showValidationMessage('Pilih nama petugas 1');
+          if (a === b) return Swal.showValidationMessage('Nama petugas tidak boleh sama');
+          return [a, b].filter(Boolean);
         }
       });
 
@@ -4126,7 +4140,7 @@ body.piket #kAwal{display:none!important}
   });
 
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) setInterval(() => {
-    if (document.hidden || !window.Chart?.getChart) return;
+    if (window.HEMAT || document.hidden || !window.Chart?.getChart) return;
     ['gTren', 'gDonat'].forEach(id => {
       const c = document.getElementById(id), r = c?.getBoundingClientRect();
       const grafik = r && r.height && r.top < innerHeight && r.bottom > 0 && Chart.getChart(c);
@@ -4639,5 +4653,117 @@ ${gigi(340, 50, 30, 'putar')}${gigi(374, 92, 21, 'balik')}
     .observe(document.body, { childList: true, subtree: true, characterData: true });
 })();
 </script>
+<style>
+/* Penyesuaian ukuran khusus HP */
+@media(max-width:768px){
+html{font-size:16.2px}
+body{--sidebar-width:62px}
+#app .main-content{margin-left:62px}
+#menu .sidebar-header i{font-size:1.75rem}
+#menu .nav-link{padding:13px 0;font-size:.9rem}
+#menu .nav-link i{font-size:1.25rem}
+#menu .btn-logout i,#menu #bSisi i{font-size:1.1rem}
+#menu #bSisi{width:42px;height:36px}
+body.sisi-hp #menu{width:228px}
+}
+@media(max-width:600px){
+#sapa .kotak{width:min(342px,100%);padding:22px 18px}
+#sapa .bulan{width:60px;height:60px}
+#sapa p{font-size:.88rem}
+#sapa .salam{font-size:1.3rem}
+#sapa h3{font-size:.96rem}
+#sapa .nama{font-size:1.12rem}
+#login .login-sambut h1{font-size:1.75rem}
+}
+</style>
+<style>
+#bHemat{display:flex;align-items:center;gap:8px;margin:0 0 10px auto;padding:6px 12px;border:1px solid #cbd5e1;border-radius:99px;background:#f8fafc;color:#334155;font-size:.75rem;font-weight:700;cursor:pointer}
+#bHemat::after{content:'';width:9px;height:9px;border-radius:50%;background:#94a3b8}
+#bHemat[aria-pressed="true"]{border-color:#15803d;background:#dcfce7;color:#14532d}
+#bHemat[aria-pressed="true"]::after{background:#16a34a}
+html.hemat{scroll-behavior:auto}
+html.hemat *,html.hemat *::before,html.hemat *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;text-shadow:none!important}
+html.hemat #muatAwal i,html.hemat #memuat i,html.hemat #memuat i::after,html.hemat #statusServer i{animation:putarMuat 1s linear infinite!important}
+html.hemat #langit,html.hemat #siluet,html.hemat .app-bg-bubbles,html.hemat .login-glow-1,html.hemat .login-glow-2,html.hemat .custom-cursor-dot,html.hemat .custom-cursor-ring,html.hemat .mini-batang,html.hemat .riak,html.hemat .jejak,html.hemat .percik,html.hemat .cincin-sentuh,html.hemat #sapa button::after{display:none!important}
+html.hemat body{background:var(--bg-color)!important}
+html.hemat #login.login-overlay{background:#0f172a!important}
+html.hemat .card,html.hemat .top-header,html.hemat .btn,html.hemat .cincin,html.hemat #analog{box-shadow:none!important;filter:none!important}
+html.hemat .muncul{opacity:1!important;translate:none!important}
+</style>
+<script>
+(() => {
+  const isi = document.querySelector('#login .login-isi');
+  if (!isi) return;
+  const b = document.createElement('button');
+  b.type = 'button'; b.id = 'bHemat';
+  b.setAttribute('aria-pressed', window.HEMAT);
+  b.textContent = 'Mode HP ringan: ' + (window.HEMAT ? 'Nyala' : 'Mati');
+  b.onclick = () => {
+    try { localStorage.setItem('hemat', window.HEMAT ? '0' : '1'); }
+    catch { return alert('Browser ini tidak mengizinkan penyimpanan pengaturan.'); }
+    location.reload();
+  };
+  isi.prepend(b);
+})();
+</script>
+<!-- ===== TAMBAHAN: bunyi setelah refresh + peta di Tentang SMK ===== -->
+<script>
+(() => {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  const PEMICU = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  let ctx, menunggu = false;
+
+  const mainkan = () => {
+    if (!menunggu || ctx.state !== 'running') return;
+    menunggu = false;
+    PEMICU.forEach(e => removeEventListener(e, coba, true));
+    // Tiga nada pendek: do - mi - sol
+    [523.25, 659.25, 783.99].forEach((nada, i) => {
+      const t = ctx.currentTime + .05 + i * .16, o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = nada;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.18, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+      o.connect(g).connect(ctx.destination);
+      o.start(t); o.stop(t + .55);
+    });
+  };
+  const coba = () => { ctx.resume().then(mainkan).catch(() => {}); };
+  const bunyi = () => {
+    ctx = ctx || new Ctx();
+    menunggu = true;
+    PEMICU.forEach(e => addEventListener(e, coba, true));
+    coba();
+  };
+
+  // Refresh dari browser
+  if (performance.getEntriesByType('navigation')[0]?.type === 'reload') bunyi();
+
+  // Refresh dengan tarik layar ke bawah
+  const fireAsli = Swal.fire.bind(Swal);
+  Swal.fire = (...a) => {
+    if (a[0]?.title === 'Halaman di-refresh') bunyi();
+    return fireAsli(...a);
+  };
+})();
+</script>
+<script>
+(() => {
+  const kartu = document.querySelector('#sekolah .card');
+  if (!kartu) return;
+  const titik = 'SMK+Muhammadiyah+1+Kalasan,+Tirtomartani,+Kalasan,+Sleman';
+  const tautan = 'https://www.google.com/maps/search/?api=1&query=SMK+Muhammadiyah+1+Kalasan,+Tirtomartani,+Kalasan,+Sleman';
+  kartu.insertAdjacentHTML('beforeend', `
+    <div class="info-box" style="margin-top:4px">
+      <i class="fa-solid fa-location-dot"></i>
+      <h4>Alamat lengkap</h4>
+      <p style="margin:6px 0 12px;line-height:1.6">SMK Muhammadiyah 1 Kalasan<br>Ngajeg, Tirtomartani, Kec. Kalasan, Kabupaten Sleman,<br>Daerah Istimewa Yogyakarta</p>
+      <iframe title="Peta lokasi SMK Muhammadiyah 1 Kalasan" src="https://maps.google.com/maps?q=${titik}&z=17&hl=id&output=embed" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" style="display:block;width:100%;height:320px;border:0;border-radius:12px;margin-bottom:12px"></iframe>
+      <a class="btn btn-accent" href="${tautan}" target="_blank" rel="noopener" style="text-decoration:none">Buka di Google Maps</a>
+    </div>`);
+})();
+</script>
+<!-- ===== AKHIR TAMBAHAN ===== -->
 </body>
 </html>
