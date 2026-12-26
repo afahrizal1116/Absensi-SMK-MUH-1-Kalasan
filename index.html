@@ -1837,7 +1837,7 @@ if (token && user) masuk();
   window.gambarKalender = kalender;
   kalender();
 
-  // Minggu sekolah mulai Senin (Minggu libur). Urutan: hari tepat waktu terbanyak, lalu rata-rata jam tercepat
+  // Minggu sekolah mulai Senin (Sabtu dan Minggu libur). Urutan: hari tepat waktu terbanyak, lalu rata-rata jam tercepat
   window.juaraMinggu = () => {
     const t = new Date(hariIni() + 'T00:00:00Z');
     t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
@@ -3019,7 +3019,7 @@ body.sisi-ringkas #bTema span{display:none}
     const hariItu = rekap.filter(r => r.tanggal === tgl);
     const sudah = new Set(hariItu.filter(r => r.status !== 'Belum Absen').map(r => r.nis));
   const agenda = (window.dataTambahan?.agenda || []).filter(a => a.tgl === tgl);
-  const semuaLibur = new Date(tgl + 'T00:00:00Z').getUTCDay() === 0 ? { judul: 'Hari Minggu' } : agenda.find(a => a.jenis === 'Libur');
+  const semuaLibur = new Date(tgl + 'T00:00:00Z').getUTCDay() % 6 === 0 ? { judul: 'Akhir pekan' } : agenda.find(a => a.jenis === 'Libur');
   if (semuaLibur) {
     $('tmInfo').textContent = `Tanggal ${tgl}: libur`;
     $('tTidakMasuk').innerHTML = `<tr><td colspan="4"><b>LIBUR</b> · ${esc(semuaLibur.judul)}</td></tr>`;
@@ -3419,21 +3419,20 @@ body.menu-hilang #app .main-content{margin-left:0!important}
         statusServer('Server Terhubung', true);
         guru = d.guru;
         localStorage.setItem('daftarGuru', JSON.stringify(guru));
-        ['piket1', 'piket2'].forEach((id, n) => {
+        ['piket1'].forEach((id, n) => {
           const pilih = el(id), lama = pilih.value;
-          pilih.innerHTML = opsi('Petugas piket ' + (n + 1));
+          pilih.innerHTML = opsi('Petugas piket');
           pilih.value = guru.includes(lama) ? lama : '';
         });
       };
       const h = await Swal.fire({
         title: 'Assalamu’alaikum, Bapak/Ibu Guru 🙏',
-        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini. Petugas 2 boleh dikosongkan.</p>`,
+        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini.</p>`,
         confirmButtonText: 'Masuk ke beranda ✨', customClass: { popup: 'popPiket' }, allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { isiNama(); },
         preConfirm: () => {
-          const a = el('piket1').value, b = el('piket2').value;
-          if (!a) return Swal.showValidationMessage('Pilih nama petugas 1');
-          if (a === b) return Swal.showValidationMessage('Nama petugas tidak boleh sama');
-          return [a, b].filter(Boolean);
+          const a = el('piket1').value;
+          if (!a) return Swal.showValidationMessage('Pilih nama petugas piket');
+          return [a];
         }
       });
 
@@ -3509,8 +3508,8 @@ body.menu-hilang #app .main-content{margin-left:0!important}
   const libur = kelas => agendaHari().find(a => kelas ? a.id === `libur|${a.tgl}|${kelas}` : a.jenis === 'Libur');
   const daftarKelas = () => [...new Set(santri.map(s => s.kelas))].filter(Boolean).sort();
   const ringkas = () => {
-    const jumat = new Date(hariIni() + 'T00:00:00Z').getUTCDay() === 0, semua = libur();
-    el('kHari').textContent = jumat ? 'Hari Minggu libur, absensi dikosongkan.' : semua ? `Libur semua kelas: ${semua.judul}` : '';
+    const jumat = new Date(hariIni() + 'T00:00:00Z').getUTCDay() % 6 === 0, semua = libur();
+    el('kHari').textContent = jumat ? 'Sabtu dan Minggu libur, absensi dikosongkan.' : semua ? `Libur semua kelas: ${semua.judul}` : '';
     const kini = rekap.filter(r => r.tanggal === hariIni());
     const baris = daftarKelas().map(k => {
       const siswa = santri.filter(s => s.kelas === k), n = [0, 0, 0, 0, 0];
@@ -3743,7 +3742,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     let sel = ['Mg', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'].map(h => `<b>${h}</b>`).join('') + '<span></span>'.repeat(awal);
     for (let t = 1; t <= jumlah; t++) {
       const tgl = `${bulan}-${String(t).padStart(2, '0')}`, isi = isiBulan.filter(a => a.tgl === tgl);
-      const merah = new Date(th, bl - 1, t).getDay() === 0 || isi.some(a => a.jenis === 'Libur');
+      const merah = new Date(th, bl - 1, t).getDay() % 6 === 0 || isi.some(a => a.jenis === 'Libur');
       sel += `<button type="button" data-kal="${tgl}" class="${t === hr ? 'kini' : ''} ${merah ? 'merah' : ''} ${isi.length ? 'ada' : ''}" title="${esc(isi.map(a => a.judul).join(', '))}">${t}</button>`;
     }
     const nanti = isiBulan.filter(a => a.tgl >= hariIni()).sort((a, b) => a.tgl.localeCompare(b.tgl)).slice(0, 3);
