@@ -5039,5 +5039,51 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   $('login').appendChild(wadah);
 })();
 </script>
+<style>
+/* Halaman login muat dalam satu layar (HP dan laptop) */
+@media(min-width:0px){
+html body #login{padding:8px!important;overflow:auto}
+html body #login .login-card{max-height:none!important;margin:auto!important}
+html body #login .login-isi{padding:10px 22px!important;max-height:none!important;overflow:visible!important}
+#login .laut-kapal{height:120px;margin-bottom:4px}
+#login .laut-kapal .kapal{width:84px;left:calc(50% - 42px);bottom:16px}
+#login .laut-kapal .petir{height:48px;top:12px}
+html body #login .login-logo{display:none}
+html body #login h2{margin:0!important;font-size:1.35rem!important}
+html body #login .login-header{margin:0!important}
+html body #login .login-header p{margin:0!important;font-size:.8rem}
+html body #login .login-quote-box{margin:4px 0!important;padding:4px 8px!important;font-size:.75rem}
+html body #login .form-group{margin-bottom:6px!important}
+html body #login .form-group label{margin-bottom:2px!important;font-size:.82rem}
+html body #login .form-control{padding-top:6px!important;padding-bottom:6px!important;min-height:0!important;margin:0!important}
+html body #login #fLogin>label.baris{margin-bottom:6px!important;font-size:.82rem}
+html body #login #fLogin .btn{padding:8px!important;min-height:0!important;margin:0!important}
+html body #login .login-isi>div:last-child{margin-top:6px!important}
+}
+@media(max-width:799px){
+html body #login .login-sambut{padding:8px 12px!important;min-height:0!important}
+html body #login .login-sambut>i,html body #login .login-sambut p{display:none}
+html body #login .login-sambut h1{font-size:1.25rem!important;margin:0!important}
+html body #login .login-sambut small{display:block;margin:0!important}
+html body #login .login-isi{padding:8px 16px 10px!important}
+html body #login .login-isi>.laut-kapal{height:96px}
+#login .laut-kapal .kapal{width:70px;left:calc(50% - 35px);bottom:12px}
+html body #login .form-control{font-size:16px}
+}
+</style>
+<script>
+(() => {
+  // Layar sangat pendek: kecilkan kartu secara proporsional
+  const pas = () => {
+    const k = document.querySelector('#login .login-card');
+    k.style.zoom = 1;
+    if (k.offsetHeight) k.style.zoom = Math.max(.6, Math.min(1, (innerHeight - 20) / k.offsetHeight));
+  };
+  let lebar = innerWidth;
+  addEventListener('resize', () => { if (innerWidth >= 800 || innerWidth !== lebar) { lebar = innerWidth; pas(); } });
+  addEventListener('load', pas);
+  setTimeout(pas, 600);
+})();
+</script>
 </body>
 </html>
