@@ -1326,7 +1326,6 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
         </ul>
       </div>
       <div class="grid-container">
-        <div class="info-box"><i class="fa-solid fa-map-location-dot"></i><h4>Lokasi</h4><p class="redup">Ngajeg, Tirtomartani, Kalasan, Sleman, DI Yogyakarta 55571</p><iframe title="Peta SMK Muhammadiyah 1 Kalasan" src="https://maps.google.com/maps?q=-7.758408,110.472813&z=17&output=embed" loading="lazy" style="width:100%;height:220px;border:0;border-radius:12px"></iframe><a class="btn" href="https://maps.google.com/?q=-7.758408,110.472813" target="_blank" rel="noopener">Buka di Maps</a></div>
         <div class="info-box"><i class="fa-solid fa-school"></i><h4>Jenjang</h4><p class="redup">SMK: Nautika, Teknika, Seni Musik</p></div>
       </div>
     </div>
@@ -4965,9 +4964,11 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   const apiLama = api;
   api = async (aksi, data = {}) => {
     if (aksi !== 'login') return apiLama(aksi, data);
-    const siswa = data.username === 'siswa';
-    return apiLama(aksi, { ...data, lokasi: siswa ? await posisi() : null });
+    const j = await apiLama(aksi, data);
+    return j.butuhLokasi ? apiLama(aksi, { ...data, lokasi: await posisi() }) : j;
   };
+  const pesanKeluar = sessionStorage.getItem('pesanKeluar');
+  if (pesanKeluar) { sessionStorage.removeItem('pesanKeluar'); setTimeout(() => Swal.fire('Aplikasi ditutup', pesanKeluar, 'warning'), 800); }
   const masukLama = masuk;
   masuk = () => user.role === 'Siswa' ? masukSiswa() : masukLama();
 
@@ -4991,9 +4992,10 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
     const menu = [['absen', 'camera', 'Absen'], ['hadir', 'users', 'Kehadiran'], ['juara', 'trophy', 'Peringkat'], ['smk', 'school', 'Tentang SMK'], ['app', 'circle-info', 'Aplikasi']];
     const v = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'vSiswa' }));
     v.innerHTML = `<div class="isi">
-      <div class="kepala"><i class="fa-solid fa-ship"></i><div><b>Halo, Taruna!</b>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><button type="button" id="sKeluar">Keluar</button><span></span></div>
-      <div class="tab on" data-s="absen"><div class="card"><div class="pindai-kotak"><video id="sVideo" autoplay muted playsinline></video><div class="perintah" id="sPesan" role="status">Menyalakan kamera…</div></div><div class="hasil" id="sHasil" hidden></div><p class="berikut" id="sNanti"></p></div><div class="card kata" id="sKata"></div></div>
-      <div class="tab" data-s="hadir"><div class="card"><h3>⏰ Berangkat paling awal</h3><div id="sAwal">Memuat…</div></div><div class="card"><h3>Kehadiran hari ini</h3><div class="angka" id="sAngka"></div><select id="sPilih" class="form-control" aria-label="Status"><option>Hadir</option><option>Terlambat</option><option>Sakit</option><option>Izin</option><option>Alpha</option><option>Belum absen</option></select><input id="sCari" class="form-control" placeholder="Cari nama atau kelas" aria-label="Cari"><div id="sDaftar"></div></div></div>
+      <div class="kepala"><i class="fa-solid fa-ship"></i><div><b>Halo, Taruna!</b>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div><button type="button" id="sTema" aria-label="Ubah tema"><i class="fa-solid fa-palette"></i></button><button type="button" id="sKeluar">Keluar</button><span></span></div>
+      <div class="card" id="sPanel" hidden></div>
+      <div class="tab on" data-s="absen"><div class="card"><div class="pindai-kotak"><video id="sVideo" autoplay muted playsinline></video><button type="button" class="alat kiri" id="sKamera" aria-label="Matikan kamera"><i class="fa-solid fa-video"></i></button><button type="button" class="alat kanan" id="sPenuh" aria-label="Layar penuh"><i class="fa-solid fa-expand"></i></button><div class="perintah" id="sPesan" role="status">Menyalakan kamera…</div></div><div class="hasil" id="sHasil" hidden></div><p class="berikut" id="sNanti"></p></div><div class="card"><b><i class="fa-solid fa-circle-info"></i> Kendala scan wajah?</b><p id="sPiket">Hubungi petugas piket.</p><button type="button" class="btn btn-accent" id="sLihat">Lihat yang belum absen (<span id="sBelumN">-</span>)</button></div><div class="card kata" id="sKata"></div></div>
+      <div class="tab" data-s="hadir"><div class="card"><h3>⏰ Berangkat paling awal</h3><div id="sAwal">Memuat…</div></div><div class="card"><h3>Kehadiran hari ini</h3><div class="angka" id="sAngka"></div><input id="sCari" class="form-control" placeholder="Cari nama atau kelas" aria-label="Cari"></div><div class="card"><h3>❗ Belum absen</h3><div id="sBelum"></div></div><div class="card"><h3>✅ Sudah absen</h3><div id="sSudah"></div></div></div>
       <div class="tab" data-s="juara"><div class="card"><h3>🏆 Peringkat minggu ini</h3><div id="sJuara">Memuat…</div></div><div class="card"><h3>💪 Perlu bimbingan minggu ini</h3><div id="sBina">Memuat…</div></div></div>
       <div class="tab" data-s="smk"></div><div class="tab" data-s="app"></div></div>
       <nav>${menu.map(([k, i, t], n) => `<button type="button" data-t="${k}" class="${n ? '' : 'on'}"><i class="fa-solid fa-${i}"></i>${t}</button>`).join('')}</nav>`;
@@ -5034,15 +5036,23 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       if (!d || n !== sesi) return;
       pesan('Mencocokkan…');
       const j = await apiLama('siswa_absen', { pola: Array.from(d.descriptor), lokasi: await posisi() });
-      if (j.keluar) { sessionStorage.clear(); return location.reload(); }
+      if (j.keluar) return tutup('Sesi berakhir, silakan masuk lagi.');
+      if (String(j.pesan).startsWith('Di luar area')) return tutup(j.pesan);
       const s = j.siswa;
       if (!s) return tampil(false, 'Gagal', j.pesan, 'Gagal');
       tampil(j.sukses, s.nama, j.sukses ? `${s.kelas} · ${s.status} pukul ${s.waktu}` : j.pesan, j.sukses ? 'Berhasil, ' + s.nama : 'Gagal');
-      if (j.sukses) muat();
+      if (j.sukses) {
+        const t = document.body.appendChild(Object.assign(document.createElement('div'), { className: 'sNotif', textContent: `✅ Berhasil scan: ${s.nama}, pukul ${s.waktu}` }));
+        t.setAttribute('role', 'alert');
+        navigator.vibrate?.(200);
+        setTimeout(() => t.remove(), 4500);
+        muat();
+      }
     }
     // Kamera menyala sendiri dan memindai bergantian
     async function mulai() {
       matikan();
+      if (dimatikan) return pesan('Kamera dimatikan');
       const n = sesi;
       $('sNanti').textContent = '';
       try {
@@ -5072,6 +5082,24 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       }
     }
     $('sPesan').onclick = () => { if (!video.srcObject) mulai(); };
+    let dimatikan = false;
+    $('sKamera').onclick = () => {
+      dimatikan = !dimatikan;
+      $('sKamera').innerHTML = `<i class="fa-solid fa-video${dimatikan ? '-slash' : ''}"></i>`;
+      $('sKamera').setAttribute('aria-label', dimatikan ? 'Nyalakan kamera' : 'Matikan kamera');
+      mulai();
+    };
+    const penuh = ya => {
+      v.classList.toggle('penuh', ya);
+      $('sPenuh').innerHTML = `<i class="fa-solid fa-${ya ? 'compress' : 'expand'}"></i>`;
+      if (ya) document.documentElement.requestFullscreen?.().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    $('sPenuh').onclick = () => penuh(!v.classList.contains('penuh'));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && v.classList.contains('penuh')) penuh(false); });
+    $('sLihat').onclick = () => v.querySelector('nav [data-t="hadir"]').click();
+    setInterval(() => { if (!document.hidden) muat(); }, 45000);
+    pasangTema(v);
     const diAbsen = () => v.querySelector('[data-s="absen"]').classList.contains('on');
     v.querySelector('nav').onclick = e => {
       const b = e.target.closest('button');
@@ -5087,20 +5115,34 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
     const kelompok = t => hariini.filter(x => t === 'Hadir' ? x.hadir : x.status === t);
     const baris = (daftar, f) => daftar.map((x, i) => `<div class="orang" style="animation-delay:${Math.min(i, 12) * 0.05}s">${f(x, i)}</div>`).join('') || '<p>Belum ada data.</p>';
     const orang = x => `<div><b>${esc(x.nama)}</b><br>${esc(x.kelas)}</div>`;
+    const tabel = isi => isi.length ? `<table><thead><tr><th>Nama / Kelas</th><th>Status</th><th>Jam</th></tr></thead><tbody>${isi.map(x => `<tr><td><b>${esc(x.nama)}</b><br>${esc(x.kelas)}</td><td>${esc(x.status)}</td><td>${esc(x.waktu) || '-'}</td></tr>`).join('')}</tbody></table>` : '<p>Tidak ada.</p>';
     const daftar = () => {
-      const q = $('sCari').value.toLowerCase();
-      $('sDaftar').innerHTML = baris(kelompok($('sPilih').value).filter(x => (x.nama + ' ' + x.kelas).toLowerCase().includes(q)), x => `${orang(x)}<em>${esc(x.status)}<br>${esc(x.waktu)}</em>`);
+      const q = $('sCari').value.toLowerCase(), cocok = hariini.filter(x => (x.nama + ' ' + x.kelas).toLowerCase().includes(q));
+      $('sBelum').innerHTML = tabel(cocok.filter(x => x.status === 'Belum absen'));
+      $('sSudah').innerHTML = tabel(cocok.filter(x => x.status !== 'Belum absen'));
     };
-    $('sCari').oninput = $('sPilih').onchange = daftar;
+    $('sCari').oninput = daftar;
+    let diluar = 0;
+    const tutup = alasan => {
+      matikan(); sessionStorage.clear(); sessionStorage.setItem('pesanKeluar', alasan);
+      window.close(); // hanya berhasil pada jendela yang boleh ditutup skrip
+      location.reload();
+    };
     async function muat() {
       try {
         const j = await apiLama('siswa_data', { lokasi: await posisi() });
+        if (j.keluar) return tutup('Sesi berakhir, silakan masuk lagi.');
+        diluar = !j.sukses && String(j.pesan).startsWith('Di luar area') ? diluar + 1 : 0;
+        if (diluar >= 2) return tutup(j.pesan);
+        if (diluar) setTimeout(muat, 8000);
         if (!j.sukses) { $('sAwal').textContent = $('sJuara').textContent = $('sBina').textContent = j.pesan; return; }
         hariini = j.hariIni || [];
         window.dataTambahan = { ...window.dataTambahan, pengaturan: { profilMA: j.profil } };
         window.muatProfil?.();
         $('sAngka').innerHTML = ['Hadir', 'Terlambat', 'Sakit', 'Izin', 'Alpha', 'Belum absen'].map(t => `<div><b>${kelompok(t).length}</b>${t}</div>`).join('');
         daftar();
+        $('sBelumN').textContent = kelompok('Belum absen').length;
+        $('sPiket').textContent = 'Hubungi petugas piket: ' + (j.piket?.join(', ') || 'guru piket di sekolah') + '.';
         $('sAwal').innerHTML = baris(kelompok('Hadir').filter(x => x.waktu).sort((a, b) => a.waktu.localeCompare(b.waktu)).slice(0, 3), (x, i) => `${orang(x)}<em>${['🥇', '🥈', '🥉'][i]} ${esc(x.waktu)}</em>`);
         $('sJuara').innerHTML = baris(j.juara, (x, i) => `${orang(x)}<em>${['🥇', '🥈', '🥉'][i]} ${x.n} hari</em>`);
         $('sBina').innerHTML = baris(j.bimbingan, x => `${orang(x)}<em>${x.n} kali</em>`);
@@ -5108,6 +5150,22 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
     }
     muat();
     mulai();
+  }
+
+  function pasangTema(v) {
+    const pilihan = { warna: ['Warna', ['Laut', 'Senja', 'Hutan', 'Malam']], latar: ['Latar belakang', ['Polos', 'Gelembung', 'Ombak', 'Bintang']], gerak: ['Animasi dan transisi', ['Geser', 'Zoom', 'Putar', 'Tanpa']] };
+    let t = { warna: 'Laut', latar: 'Gelembung', gerak: 'Geser' };
+    try { t = { ...t, ...JSON.parse(localStorage.getItem('temaSiswa')) }; } catch {}
+    const hias = v.appendChild(Object.assign(document.createElement('div'), { className: 'hias' }));
+    hias.innerHTML = Array.from({ length: 14 }, (_, i) => `<b style="left:${(i * 37) % 97}%;--u:${10 + (i * 7) % 26}px;animation-delay:-${(i * 1.7) % 11}s"></b>`).join('');
+    const pakai = () => Object.entries(t).forEach(([k, x]) => { v.dataset[k] = x; });
+    $('sPanel').innerHTML = Object.entries(pilihan).map(([k, [judul, isi]]) => `<label>${judul}<select class="form-control" data-tema="${k}">${isi.map(x => `<option ${t[k] === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label>`).join('');
+    $('sPanel').onchange = e => {
+      t[e.target.dataset.tema] = e.target.value; pakai();
+      try { localStorage.setItem('temaSiswa', JSON.stringify(t)); } catch {}
+    };
+    $('sTema').onclick = () => { $('sPanel').hidden = !$('sPanel').hidden; v.scrollTop = 0; };
+    pakai();
   }
 
   // Kelola guru di menu Rekap Guru
@@ -5215,6 +5273,39 @@ html body #login #fLogin>label.baris{margin-bottom:12px!important}
 html body #login #fLogin .btn{padding:12px!important}
 html body #login .login-isi>div:last-child{margin-top:12px!important}
 }
+</style>
+<style>
+#vSiswa{--s1:#0c4a6e;--s2:#0284c7;--l:#f0f9ff}
+#vSiswa[data-warna=Senja]{--s1:#7c2d12;--s2:#ea580c;--l:#fff7ed}
+#vSiswa[data-warna=Hutan]{--s1:#14532d;--s2:#16a34a;--l:#f0fdf4}
+#vSiswa[data-warna=Malam]{--s1:#1e1b4b;--s2:#4f46e5;--l:#0f172a}
+#vSiswa{background:var(--l)}#vSiswa .kepala{background:linear-gradient(135deg,var(--s1),var(--s2))}#vSiswa nav{background:var(--s1)}
+#vSiswa .isi{position:relative;z-index:1}
+#vSiswa .pindai-kotak .alat{position:absolute;top:8px;z-index:3;width:42px;height:42px;border:0;border-radius:50%;background:#000a;color:#fff;font-size:1rem}
+#vSiswa .alat.kiri{left:8px}#vSiswa .alat.kanan{right:8px}
+#vSiswa.penuh nav{display:none}
+#vSiswa.penuh .isi,#vSiswa.penuh .tab,#vSiswa.penuh .card{animation:none!important;transform:none!important;filter:none!important;backdrop-filter:none!important;position:static}
+#vSiswa.penuh .pindai-kotak{position:fixed;inset:0;z-index:20;max-width:none;margin:0;background:#000}
+#vSiswa.penuh .pindai-kotak video{width:100%;height:100%;max-width:none;object-fit:cover;border:0;border-radius:0}
+#vSiswa table{display:table!important;width:100%!important;min-width:0!important;table-layout:fixed;border-collapse:collapse;font-size:.75rem;white-space:normal!important}
+#vSiswa th,#vSiswa td{padding:7px 3px!important;border-bottom:1px solid #8884;text-align:left;white-space:normal!important;overflow-wrap:anywhere}
+#vSiswa th:first-child{width:56%}#vSiswa th:last-child{width:17%}
+.sNotif{position:fixed;left:12px;right:12px;top:12px;margin:auto;max-width:480px;z-index:1000;background:#166534;color:#fff;font-weight:700;padding:14px;border-radius:14px;box-shadow:0 8px 24px #0006;animation:sMasuk .4s}
+#vSiswa .hias{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
+#vSiswa[data-latar=Gelembung] .hias,#vSiswa[data-latar=Bintang] .hias,#vSiswa[data-latar=Ombak] .hias{display:block}
+#vSiswa .hias b{position:absolute;bottom:-40px;width:var(--u);height:var(--u);border-radius:50%;border:2px solid var(--s2);opacity:.35;animation:naik 12s linear infinite}
+#vSiswa[data-latar=Bintang] .hias b{bottom:auto;top:calc(var(--u)*17 % 90vh);top:calc(var(--u)*2.4);width:6px;height:6px;border:0;background:#facc15;box-shadow:0 0 10px #facc15;animation:kedip 2.5s ease-in-out infinite}
+#vSiswa[data-latar=Bintang] .hias b:nth-child(2n){margin-top:38vh}#vSiswa[data-latar=Bintang] .hias b:nth-child(3n){margin-top:66vh}
+#vSiswa[data-latar=Ombak] .hias b{display:none}
+#vSiswa[data-latar=Ombak] .hias::after{content:"";position:absolute;left:-60px;right:-60px;bottom:0;height:130px;opacity:.3;background:radial-gradient(circle at 30px -8px,transparent 30px,var(--s2) 31px) 0 0/60px 100%;animation:sOmbak 2.5s linear infinite}
+@keyframes sOmbak{to{transform:translateX(60px)}}
+@keyframes kedip{50%{opacity:.05;transform:scale(.4)}}
+@keyframes sZoom{from{opacity:0;transform:scale(.85)}}
+@keyframes sPutar{from{opacity:0;transform:perspective(700px) rotateY(35deg)}}
+#vSiswa[data-gerak=Zoom] .tab.on,#vSiswa[data-gerak=Zoom] .tab .card{animation-name:sZoom}
+#vSiswa[data-gerak=Putar] .tab.on,#vSiswa[data-gerak=Putar] .tab .card{animation-name:sPutar}
+#vSiswa[data-gerak=Tanpa] *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){#vSiswa *{animation:none!important}}
 </style>
 </body>
 </html>
