@@ -1093,7 +1093,7 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       <small>SMK Muhammadiyah 1 Kalasan · Sleman</small>
     </div>
     <div class="login-isi">
-    <div class="laut-kapal" aria-hidden="true"><i class="fa-solid fa-ship"></i><span></span></div>
+    <div class="laut-kapal" aria-hidden="true"><i class="kilat"></i><i class="awan"></i><i class="awan a2"></i><svg class="petir" viewBox="0 0 30 70"><path fill="#fef9c3" d="M17 0 3 38h10L8 70l20-44H17l8-26Z"/></svg><svg class="ombak o1" viewBox="0 0 800 200" preserveAspectRatio="none"><path fill="#1d6fa5" d="M0 118 q50 -34 100 0 t100 0 q50 -34 100 0 t100 0 q50 -34 100 0 t100 0 q50 -34 100 0 t100 0 V200 H0Z"/></svg><div class="kapal"><svg viewBox="0 0 120 90"><path fill="#e5e7eb" d="M57 6v52H22Z"/><path fill="#fff" d="M63 14v44h34Z"/><path stroke="#78350f" stroke-width="3" d="M60 4v58"/><path fill="#ef4444" d="M61 4h18l-6 5 6 5H61Z"/><path fill="#92400e" d="M8 60h104l-16 24H26Z"/><path fill="#fbbf24" d="M12 64h96l-3 5H15Z"/></svg></div><svg class="ombak o2" viewBox="0 0 800 200" preserveAspectRatio="none"><path fill="#0e5a8a" d="M0 136 q50 -42 100 0 t100 0 q50 -42 100 0 t100 0 q50 -42 100 0 t100 0 q50 -42 100 0 t100 0 V200 H0Z"/></svg><svg class="ombak o3" viewBox="0 0 800 200" preserveAspectRatio="none"><path fill="#073b63" d="M0 160 q50 -30 100 0 t100 0 q50 -30 100 0 t100 0 q50 -30 100 0 t100 0 q50 -30 100 0 t100 0 V200 H0Z"/></svg><i class="hujan"></i></div>
     <div class="login-header">
       <i class="fa-solid fa-ship login-logo animated-bell-icon"></i>
       <h2>SiTaruna</h2>
@@ -1101,7 +1101,6 @@ addEventListener('DOMContentLoaded', () => document.getElementById('muatAwal')?.
       <div class="login-quote-box"><span id="kutipLogin"></span></div>
     </div>
     <form id="fLogin">
-      <div class="form-group" id="kotakPiket"><label for="lPiket"><i class="fa-solid fa-user-tie"></i> Nama petugas piket</label><select id="lPiket" class="form-control" style="color:#333;background:#fff"><option value="">Memuat nama guru…</option></select></div>
       <div class="form-group"><label><i class="fa-solid fa-user"></i> Username</label><input id="user" class="form-control" placeholder="Masukkan username" autocomplete="username" required style="color:#333;background:#fff"></div>
       <div class="form-group"><label><i class="fa-solid fa-lock"></i> Password</label>
         <div class="password-field-wrapper"><input type="password" id="pass" class="form-control" placeholder="Masukkan password" autocomplete="current-password" required style="color:#333;background:#fff"><button type="button" class="password-toggle-eye" id="lihat" aria-label="Lihat password"><i class="fa-solid fa-eye"></i></button></div></div>
@@ -3455,27 +3454,25 @@ body.menu-hilang #app .main-content{margin-left:0!important}
         statusServer('Server Terhubung', true);
         guru = d.guru;
         localStorage.setItem('daftarGuru', JSON.stringify(guru));
-        ['piket1', 'piket2'].forEach((id, n) => {
-          const pilih = el(id), lama = pilih.value;
-          pilih.innerHTML = opsi('Petugas piket ' + (n + 1));
-          pilih.value = guru.includes(lama) ? lama : '';
-        });
+        const pilih = el('piket1'), lama = pilih.value;
+        pilih.innerHTML = opsi('Pilih nama petugas piket');
+        pilih.value = guru.includes(lama) ? lama : '';
       };
       const h = await Swal.fire({
         title: 'Assalamu’alaikum, Bapak/Ibu Guru 🙏',
-        html: `<select id="piket1" class="form-control" aria-label="Petugas 1">${opsi('Petugas piket 1')}</select><select id="piket2" class="form-control" aria-label="Petugas 2">${opsi('Petugas piket 2')}</select><p>Selamat bertugas. Mohon berkenan memilih nama petugas piket hari ini. Petugas 2 boleh dikosongkan.</p>`,
+        html: `<select id="piket1" class="form-control" aria-label="Petugas piket">${opsi('Pilih nama petugas piket')}</select><p>Selamat bertugas. Mohon pilih nama Anda sebagai petugas piket hari ini.</p>`,
         confirmButtonText: 'Masuk ke beranda ✨', customClass: { popup: 'popPiket' }, allowOutsideClick: false, allowEscapeKey: false, didOpen: () => { isiNama(); },
         preConfirm: () => {
-          const a = el('piket1').value, b = el('piket2').value;
-          if (!a) return Swal.showValidationMessage('Pilih nama petugas 1');
-          if (a === b) return Swal.showValidationMessage('Nama petugas tidak boleh sama');
-          return [a, b].filter(Boolean);
+          const a = el('piket1').value;
+          if (!a) return Swal.showValidationMessage('Pilih nama petugas piket');
+          return [a];
         }
       });
 
       if (!h.isConfirmed) return void setTimeout(cek, 2000);
       sessionStorage.setItem('piket', JSON.stringify({ tgl: hariIni(), nama: h.value }));
-      el('lPetugas').value = h.value.join(' & ');
+      el('lPetugas').value = h.value[0];
+      el('siapa').textContent = h.value[0] + ' (Petugas piket)';
       window.backsound?.();
       window.sapa?.(h.value.join(' & '));
       let j;
@@ -3490,7 +3487,7 @@ body.menu-hilang #app .main-content{margin-left:0!important}
     } catch { galat(); }
     finally { terbuka = false; }
   };
-  const cek = () => { if (token && user && user.role !== 'Admin' && !tersimpan().length) pilihPetugas(); };
+  const cek = () => { if (token && user && user.role !== 'Siswa' && !tersimpan().length) pilihPetugas(); else if (tersimpan().length) el('siapa').textContent = tersimpan()[0] + ' (Petugas piket)'; };
   const masukAsli = masuk;
   masuk = () => { masukAsli(); cek(); };
 
@@ -4917,11 +4914,26 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
 #rekapguru #gHarian select,#rekapguru #gHarian input{min-width:0!important;width:100%;font-size:.72rem;padding:5px}
 #rekapguru #gHarian .btn{padding:6px;margin:0;width:100%}
 }
-.laut-kapal{position:relative;height:56px;overflow:hidden;border-radius:14px;background:#e0f2fe;margin-bottom:8px}
-.laut-kapal i{position:absolute;bottom:14px;font-size:30px;color:#075985;animation:layar 9s linear infinite}
-.laut-kapal span{position:absolute;left:-40px;right:-40px;bottom:-4px;height:24px;background:radial-gradient(circle at 20px -6px,transparent 20px,#0284c7 21px) 0 0/40px 100%;animation:ombak 2s linear infinite}
-@keyframes layar{from{left:-40px}50%{transform:translateY(-4px) rotate(4deg)}to{left:100%}}
-@keyframes ombak{to{transform:translateX(40px)}}
+.laut-kapal{position:relative;height:170px;overflow:hidden;border-radius:16px;margin-bottom:10px;background:linear-gradient(#0f172a,#334155 60%,#64748b);isolation:isolate}
+.laut-kapal i{position:absolute;display:block;pointer-events:none}
+.laut-kapal .awan{top:-22px;left:-10%;width:70%;height:52px;border-radius:50%;background:#1e293b;filter:blur(7px);animation:awan 7s ease-in-out infinite alternate}
+.laut-kapal .a2{left:45%;top:-12px;background:#273449;animation-duration:5s;animation-direction:alternate-reverse}
+.laut-kapal .kilat{inset:0;background:#e0f2fe;opacity:0;animation:kilat 7s infinite}
+.laut-kapal .petir{position:absolute;right:16%;top:18px;width:24px;height:60px;opacity:0;animation:kilat 7s infinite;--t:1}
+.laut-kapal .hujan{inset:-40px 0 0;background:repeating-linear-gradient(105deg,transparent 0 13px,#e0f2fe55 13px 14px,transparent 14px 29px);-webkit-mask:repeating-linear-gradient(#000 0 14px,transparent 14px 26px);mask:repeating-linear-gradient(#000 0 14px,transparent 14px 26px);animation:hujan .45s linear infinite}
+.laut-kapal .ombak{position:absolute;left:0;bottom:0;width:200%;height:100%}
+.laut-kapal .o1{animation:geser 5s linear infinite}.laut-kapal .o2{animation:geser 3.2s linear infinite reverse}.laut-kapal .o3{animation:geser 2.2s linear infinite}
+.laut-kapal .kapal{position:absolute;left:calc(50% - 55px);bottom:22px;width:110px;transform-origin:50% 80%;animation:terjang 4s ease-in-out infinite}
+.laut-kapal .kapal svg{display:block;width:100%}
+.gelembung{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:20}
+.gelembung b{position:absolute;bottom:-60px;border-radius:50%;border:1.5px solid #ffffffaa;background:radial-gradient(circle at 30% 30%,#fff9,#7dd3fc33 45%,transparent 70%);animation:naik linear infinite}
+@keyframes geser{to{transform:translateX(-25%)}}
+@keyframes terjang{0%,100%{transform:translate(-22px,6px) rotate(-13deg)}25%{transform:translate(0,-16px) rotate(3deg)}50%{transform:translate(22px,8px) rotate(14deg)}75%{transform:translate(2px,-8px) rotate(-3deg)}}
+@keyframes hujan{to{transform:translate(-11px,26px)}}
+@keyframes awan{to{transform:translateX(28px)}}
+@keyframes kilat{0%,88%,93%,100%{opacity:0}89%,91%{opacity:calc(.25 + var(--t,0))}}
+@keyframes naik{to{transform:translate(30px,-110vh);opacity:.2}}
+@media(prefers-reduced-motion:reduce){.laut-kapal *,.gelembung{animation:none!important}.gelembung{display:none}}
 #vSiswa{position:fixed;inset:0;z-index:900;overflow:auto;padding:12px 12px 90px;background:#f0f9ff;color:#0f172a}
 #vSiswa>div{max-width:520px;margin:auto}#vSiswa section{display:none}#vSiswa section.on{display:block}
 #vSiswa video{width:100%;border-radius:16px;background:#000;transform:scaleX(-1)}
@@ -4940,19 +4952,8 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   api = async (aksi, data = {}) => {
     if (aksi !== 'login') return apiLama(aksi, data);
     const siswa = data.username === 'siswa';
-    const j = await apiLama(aksi, { ...data, petugas: $('lPiket').value, lokasi: siswa ? await posisi() : null });
-    if (j.sukses && !siswa) sessionStorage.setItem('piket', JSON.stringify({ tgl: hariIni(), nama: [j.user.nama] }));
-    return j;
+    return apiLama(aksi, { ...data, lokasi: siswa ? await posisi() : null });
   };
-  const aturPiket = () => { $('kotakPiket').hidden = $('user').value.trim() === 'siswa'; };
-  $('user').addEventListener('input', aturPiket); aturPiket();
-  (async () => {
-    try {
-      const j = await apiLama('nama_guru');
-      if (j.sukses) $('lPiket').innerHTML = '<option value="">Pilih nama Anda</option>' + j.guru.map(n => `<option>${esc(n)}</option>`).join('');
-    } catch { $('lPiket').options[0].textContent = 'Gagal memuat, muat ulang halaman'; }
-  })();
-
   const masukLama = masuk;
   masuk = () => user.role === 'Siswa' ? masukSiswa() : masukLama();
 
@@ -5025,6 +5026,17 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       finally { matikan(); $('sScan').disabled = false; }
     };
   }
+})();
+</script>
+<script>
+(() => {
+  const wadah = Object.assign(document.createElement('div'), { className: 'gelembung' });
+  wadah.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 18; i++) {
+    const u = 8 + Math.random() * 30;
+    wadah.appendChild(document.createElement('b')).style.cssText = `left:${Math.random() * 96}%;width:${u}px;height:${u}px;animation-duration:${7 + Math.random() * 9}s;animation-delay:-${Math.random() * 14}s`;
+  }
+  $('login').appendChild(wadah);
 })();
 </script>
 </body>
