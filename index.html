@@ -4934,14 +4934,37 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
 @keyframes kilat{0%,88%,93%,100%{opacity:0}89%,91%{opacity:calc(.25 + var(--t,0))}}
 @keyframes naik{to{transform:translate(30px,-110vh);opacity:.2}}
 @media(prefers-reduced-motion:reduce){.laut-kapal *,.gelembung{animation:none!important}.gelembung{display:none}}
-#vSiswa{position:fixed;inset:0;z-index:900;overflow:auto;padding:12px 12px 90px;background:#f0f9ff;color:#0f172a}
-#vSiswa>div{max-width:520px;margin:auto}#vSiswa section{display:none}#vSiswa section.on{display:block}
-#vSiswa video{width:100%;border-radius:16px;background:#000;transform:scaleX(-1)}
-#vSiswa .kartu{background:#fff;border-radius:16px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere}
-#vSiswa .kartu :not(.btn,.btn *){color:#0f172a!important;-webkit-text-fill-color:#0f172a}
-#vSiswa nav{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:#075985;padding:6px 2px}
-#vSiswa nav button{background:none;border:0;color:#fff;font-size:.66rem;display:flex;flex-direction:column;align-items:center;gap:3px}
-#vSiswa nav button.on{font-weight:800;background:#ffffff33;border-radius:10px}
+#vSiswa{position:fixed;inset:0;z-index:900;overflow:auto;padding-bottom:86px;background:linear-gradient(#e0f2fe,#f8fafc 340px);color:#0f172a}
+#vSiswa *{box-sizing:border-box}
+#vSiswa .isi{max-width:520px;margin:auto;padding:0 12px}
+#vSiswa section{display:none}#vSiswa section.on{display:block;animation:fadeIn .3s}
+#vSiswa .kepala{background:linear-gradient(135deg,#0c4a6e,#0284c7);border-radius:0 0 28px 28px;padding:16px 18px;margin:0 -12px 14px;display:flex;align-items:center;gap:12px}
+#vSiswa .kepala *{color:#fff!important;-webkit-text-fill-color:#fff!important;background-image:none!important;text-shadow:none;margin:0}
+#vSiswa .bulat,#vSiswa .bulat i{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#vSiswa .kepala>i{font-size:30px}#vSiswa .kepala div{flex:1}#vSiswa .kepala h2{font-size:1.15rem}#vSiswa .kepala small{font-size:.75rem}
+#vSiswa .kepala button{background:#ffffff2e;border:0;border-radius:12px;padding:9px 12px}
+#vSiswa .kartu{background:#fff;border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 6px 18px #0c4a6e14;overflow-wrap:anywhere}
+#vSiswa .kartu :not(.btn,.btn *,.lencana,.bulat,.bulat *){color:#0f172a!important;-webkit-text-fill-color:#0f172a}
+#vSiswa .bulat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:170px;height:170px;margin:8px auto 14px;border-radius:50%;border:10px solid #bae6fd;background:linear-gradient(135deg,#0284c7,#0c4a6e);color:#fff;font-weight:800;animation:denyut 2s infinite}
+#vSiswa .bulat i{font-size:54px}
+@keyframes denyut{50%{box-shadow:0 0 0 14px #38bdf82e}}
+#vSiswa .angka2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+#vSiswa .angka2 .kartu{margin:0;text-align:center}#vSiswa .angka2 b{display:block;font-size:2rem}
+#vSiswa input,#vSiswa select{width:100%;margin:0 0 8px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#0f172a;font-size:16px}
+#vSiswa .orang{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #e2e8f0;font-size:.85rem}
+#vSiswa .lencana{flex:none;border-radius:99px;padding:4px 10px;font-size:.7rem;font-weight:800;background:#fee2e2;color:#991b1b}
+#vSiswa .lencana.ya{background:#dcfce7;color:#166534}
+#vSiswa nav{position:fixed;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:repeat(5,1fr);background:#0c4a6e;border-radius:20px;padding:6px 4px;max-width:520px;margin:auto}
+#vSiswa nav button{background:none;border:0;color:#fff;font-size:.66rem;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0}
+#vSiswa nav button.on{font-weight:800;background:#ffffff33;border-radius:14px}
+#vScan{position:fixed;inset:0;z-index:950;background:#000;display:none}#vScan.on{display:block}
+#vScan video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#vScan .oval{position:absolute;left:50%;top:44%;width:min(72vw,44vh);aspect-ratio:3/4;transform:translate(-50%,-50%);border:4px solid #38bdf8;border-radius:50%;box-shadow:0 0 0 200vmax #0007}
+#vScan .bawah{position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));text-align:center}
+#vScan #sPesan{color:#fff;font-weight:800;font-size:1.05rem;margin:0 0 10px;text-shadow:0 1px 4px #000}
+#vScan #sHasil{background:#fff;border-radius:18px;padding:12px;margin-bottom:10px;color:#0f172a}
+#vScan #sHasil *{color:#0f172a;-webkit-text-fill-color:#0f172a;margin:2px}
+#vScan button{width:100%;max-width:420px;margin-top:6px}
 </style>
 <script>
 (() => {
@@ -4959,12 +4982,14 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
 
   function masukSiswa() {
     $('login').style.display = 'none';
-    const menu = [['scan', 'camera', 'Scan Wajah'], ['juara', 'trophy', 'Peringkat'], ['bina', 'hands-holding-child', 'Bimbingan'], ['smk', 'school', 'Tentang SMK'], ['app', 'circle-info', 'Aplikasi']];
+    const menu = [['absen', 'camera', 'Absen'], ['hadir', 'users', 'Kehadiran'], ['juara', 'trophy', 'Peringkat'], ['smk', 'school', 'Tentang SMK'], ['app', 'circle-info', 'Aplikasi']];
     const v = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'vSiswa' }));
-    v.innerHTML = `<div>
-      <section data-s="scan" class="on"><div class="kartu"><video autoplay muted playsinline></video><p id="sPesan" role="status">Tekan tombol untuk absen</p><button type="button" class="btn btn-accent btn-block" id="sScan">Scan wajah</button></div><button type="button" class="btn btn-block" id="sKeluar">Keluar</button></section>
-      <section data-s="juara"><div class="kartu"><h3>Peringkat minggu ini</h3><div id="sJuara">Memuat…</div></div></section>
-      <section data-s="bina"><div class="kartu"><h3>Perlu bimbingan bulan ini</h3><div id="sBina">Memuat…</div></div></section>
+    v.innerHTML = `<div class="isi">
+      <div class="kepala"><i class="fa-solid fa-ship"></i><div><h2>Halo, Taruna!</h2><small>${new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</small></div><button type="button" id="sKeluar"><i class="fa-solid fa-power-off"></i> Keluar</button></div>
+      <section data-s="absen" class="on"><div class="kartu"><button type="button" class="bulat" id="sScan"><i class="fa-solid fa-face-smile"></i>SCAN WAJAH</button><p style="text-align:center;margin:0">Tekan untuk mencatat kehadiranmu</p></div>
+        <div class="angka2"><div class="kartu"><b id="sAda">-</b>Hadir hari ini</div><div class="kartu"><b id="sTidak">-</b>Belum / tidak hadir</div></div></section>
+      <section data-s="hadir"><div class="kartu"><h3>Kehadiran hari ini</h3><select id="sPilih" aria-label="Tampilkan"><option value="1">Sudah hadir</option><option value="0">Belum / tidak hadir</option></select><input id="sCari" placeholder="Cari nama atau kelas" aria-label="Cari"><div id="sDaftar">Memuat…</div></div></section>
+      <section data-s="juara"><div class="kartu"><h3>🏆 Peringkat minggu ini</h3><div id="sJuara">Memuat…</div></div><div class="kartu"><h3>Perlu bimbingan bulan ini</h3><div id="sBina">Memuat…</div></div></section>
       <section data-s="smk"></section><section data-s="app"></section></div>
       <nav>${menu.map(([k, i, t], n) => `<button type="button" data-t="${k}" class="${n ? '' : 'on'}"><i class="fa-solid fa-${i}"></i>${t}</button>`).join('')}</nav>`;
     for (const [asal, ke] of [['sekolah', 'smk'], ['tentang', 'app']]) {
@@ -4973,58 +4998,90 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
       salin.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
       v.querySelector(`[data-s="${ke}"]`).innerHTML = `<div class="kartu">${salin.innerHTML}</div>`;
     }
-    const video = v.querySelector('video'), pesan = t => { $('sPesan').textContent = t; };
-    const matikan = () => { video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; };
+    const layar = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'vScan' }));
+    layar.innerHTML = `<video autoplay muted playsinline></video><div class="oval"></div><div class="bawah"><div id="sHasil" hidden></div><p id="sPesan" role="status"></p><button type="button" class="btn btn-accent" id="sUlang" hidden>Scan berikutnya</button><button type="button" class="btn" id="sTutup">Tutup</button></div>`;
     v.querySelector('nav').onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;
       v.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
       v.querySelectorAll('section').forEach(x => x.classList.toggle('on', x.dataset.s === b.dataset.t));
-      if (b.dataset.t !== 'scan') matikan();
+      v.scrollTop = 0;
     };
-    $('sKeluar').onclick = () => { matikan(); sessionStorage.clear(); location.reload(); };
 
-    const baris = (daftar, f) => daftar.map((x, i) => `<p>${f(x, i)}</p>`).join('') || '<p>Belum ada data.</p>';
+    let hariini = [], sesi = 0;
+    const video = layar.querySelector('video'), pesan = t => { $('sPesan').textContent = t; };
+    const matikan = () => { video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; };
+    const tutup = () => {
+      sesi++; matikan(); layar.classList.remove('on');
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    $('sTutup').onclick = tutup;
+    $('sKeluar').onclick = () => { tutup(); sessionStorage.clear(); location.reload(); };
+
+    const daftarHadir = () => {
+      const q = $('sCari').value.toLowerCase(), ya = $('sPilih').value === '1';
+      $('sDaftar').innerHTML = hariini.filter(x => x.hadir === ya && (x.nama + ' ' + x.kelas).toLowerCase().includes(q)).map(x =>
+        `<div class="orang"><div><b>${esc(x.nama)}</b><br>${esc(x.kelas)}</div><span class="lencana ${x.hadir ? 'ya' : ''}">${esc(x.status)} ${esc(x.waktu)}</span></div>`).join('') || '<p>Belum ada data.</p>';
+    };
+    $('sCari').oninput = $('sPilih').onchange = daftarHadir;
+    const baris = (daftar, f) => daftar.map((x, i) => `<div class="orang"><div>${f(x, i)}</div></div>`).join('') || '<p>Belum ada data.</p>';
     const muat = async () => {
       try {
         const j = await apiLama('siswa_data', { lokasi: await posisi() });
-        if (!j.sukses) { $('sJuara').textContent = $('sBina').textContent = j.pesan; return; }
-        $('sJuara').innerHTML = baris(j.juara, (x, i) => `${['🥇', '🥈', '🥉'][i]} ${esc(x.nama)} (${esc(x.kelas)}), ${x.n} hari tepat waktu`);
-        $('sBina').innerHTML = baris(j.bimbingan, x => `${esc(x.nama)} (${esc(x.kelas)}), ${x.n} kali terlambat/alpha`);
-      } catch { $('sJuara').textContent = $('sBina').textContent = 'Belum bisa dimuat.'; }
+        if (!j.sukses) { $('sDaftar').textContent = $('sJuara').textContent = $('sBina').textContent = j.pesan; return; }
+        hariini = j.hariIni || [];
+        $('sAda').textContent = hariini.filter(x => x.hadir).length;
+        $('sTidak').textContent = hariini.filter(x => !x.hadir).length;
+        daftarHadir();
+        $('sJuara').innerHTML = baris(j.juara, (x, i) => `${['🥇', '🥈', '🥉'][i]} <b>${esc(x.nama)}</b> (${esc(x.kelas)}), ${x.n} hari tepat waktu`);
+        $('sBina').innerHTML = baris(j.bimbingan, x => `<b>${esc(x.nama)}</b> (${esc(x.kelas)}), ${x.n} kali terlambat/alpha`);
+      } catch { $('sDaftar').textContent = $('sJuara').textContent = $('sBina').textContent = 'Belum bisa dimuat.'; }
     };
     muat();
 
     const jeda = ms => new Promise(r => setTimeout(r, ms));
     const wajah = () => faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks();
-    const tunggu = async cocok => {
-      for (const batas = Date.now() + 9000; Date.now() < batas; await jeda(150)) {
+    const tunggu = async (cocok, n) => {
+      for (const batas = Date.now() + 9000; n === sesi && Date.now() < batas; await jeda(150)) {
         const d = await wajah();
         if (d) { const t = d.landmarks.positions; if (cocok((t[30].x - t[0].x) / (t[16].x - t[0].x))) return true; }
       }
       return false;
     };
-    $('sScan').onclick = async () => {
-      $('sScan').disabled = true;
+    const scan = async () => {
+      const n = ++sesi, batal = () => n !== sesi;
+      const selesai = t => { if (batal()) return; pesan(t); matikan(); $('sUlang').hidden = false; };
+      layar.classList.add('on');
+      $('sHasil').hidden = $('sUlang').hidden = true;
+      layar.requestFullscreen?.().catch(() => {});
       try {
         pesan('Menyiapkan kamera…');
-        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        const aliran = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+        if (batal()) return aliran.getTracks().forEach(t => t.stop());
+        video.srcObject = aliran;
         await video.play();
-        await Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet'].map(n => faceapi.nets[n].loadFromUri(MODEL)));
+        await Promise.all(['tinyFaceDetector', 'faceLandmark68Net', 'faceRecognitionNet'].map(x => faceapi.nets[x].loadFromUri(MODEL)));
         const sisi = Math.random() < 0.5;
         pesan(sisi ? '← Tengok ke kiri' : 'Tengok ke kanan →');
-        if (!await tunggu(r => sisi ? r > 0.64 : r < 0.36)) return pesan('Belum berhasil, coba lagi');
+        if (!await tunggu(r => sisi ? r > 0.64 : r < 0.36, n)) return selesai('Belum berhasil, coba lagi');
         pesan('Kembali lihat ke depan');
-        if (!await tunggu(r => r > 0.43 && r < 0.57)) return pesan('Belum berhasil, coba lagi');
+        if (!await tunggu(r => r > 0.43 && r < 0.57, n)) return selesai('Belum berhasil, coba lagi');
         const d = await wajah().withFaceDescriptor();
-        if (!d) return pesan('Wajah tidak terdeteksi');
+        if (!d) return selesai('Wajah tidak terdeteksi');
+        if (batal()) return;
         pesan('Mencocokkan…');
         const j = await apiLama('siswa_absen', { pola: Array.from(d.descriptor), lokasi: await posisi() });
-        pesan(j.pesan);
+        if (batal()) return;
+        const s = j.siswa;
+        if (s) {
+          $('sHasil').innerHTML = `<h2>${j.sukses ? '✅' : 'ℹ️'} ${esc(s.nama)}</h2><p>Kelas ${esc(s.kelas)}</p><p><b>${j.sukses ? 'Tercatat ' + esc(s.status) + ' pukul ' + esc(s.waktu) : 'Tidak dicatat ulang'}</b></p>`;
+          $('sHasil').hidden = false;
+        }
+        selesai(j.pesan);
         if (j.sukses) muat();
-      } catch { pesan('Kamera atau koneksi bermasalah'); }
-      finally { matikan(); $('sScan').disabled = false; }
+      } catch { selesai('Kamera atau koneksi bermasalah'); }
     };
+    $('sScan').onclick = $('sUlang').onclick = scan;
   }
 })();
 </script>
@@ -5085,5 +5142,22 @@ html body #login .form-control{font-size:16px}
   setTimeout(pas, 600);
 })();
 </script>
+<style>
+/* HP tinggi: kartu mengisi layar dengan jarak yang rapi */
+@media(max-width:799px) and (min-height:700px){
+html body #login .login-sambut{padding:18px 12px!important}
+html body #login .login-sambut h1{font-size:1.5rem!important}
+html body #login .login-isi{padding:12px 18px 16px!important}
+html body #login .login-isi>.laut-kapal{height:clamp(110px,calc(100vh - 610px),200px);height:clamp(110px,calc(100svh - 610px),200px);margin-bottom:10px}
+#login .laut-kapal .kapal{width:96px;left:calc(50% - 48px);bottom:27%}
+html body #login h2{font-size:1.6rem!important}
+html body #login .login-quote-box{margin:8px 0!important;padding:8px 10px!important}
+html body #login .form-group{margin-bottom:12px!important}
+html body #login .form-control{padding-top:10px!important;padding-bottom:10px!important}
+html body #login #fLogin>label.baris{margin-bottom:12px!important}
+html body #login #fLogin .btn{padding:12px!important}
+html body #login .login-isi>div:last-child{margin-top:12px!important}
+}
+</style>
 </body>
 </html>
