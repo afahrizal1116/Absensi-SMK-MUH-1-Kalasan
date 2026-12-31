@@ -4994,11 +4994,37 @@ html.hemat .muncul{opacity:1!important;translate:none!important}
   const apiLama = api;
   api = async (aksi, data = {}) => {
     if (aksi !== 'login') return apiLama(aksi, data);
-    // Bila lokasi sudah siap, kirim sekaligus agar cukup satu kali ke server
-    const j = await apiLama(aksi, segar() && fix.akurasi <= 50 ? { ...data, lokasi: fix } : data);
-    if (!j.butuhLokasi) return j;
-    const lokasi = await posisi();
-    return lokasi ? apiLama(aksi, { ...data, lokasi }) : { sukses: false, pesan: saranGps() };
+    const j = await apiLama(aksi, data);
+    // butuhLokasi = password siswa sudah benar: tampilkan layar cek sebelum masuk beranda
+    return j.butuhLokasi ? layarCek(data) : j;
+  };
+  const layarCek = async data => {
+    const batal = { sukses: false, pesan: 'Masuk dibatalkan' };
+    const mulai = await Swal.fire({ icon: 'info', title: 'Cek GPS & Kamera', html: '1. Nyalakan <b>Lokasi/GPS</b> di HP.<br>2. Tekan <b>Mulai cek</b>.<br>3. Jika muncul pertanyaan, pilih <b>Izinkan</b>.', confirmButtonText: 'Mulai cek', showCancelButton: true, cancelButtonText: 'Batal', allowOutsideClick: false });
+    if (!mulai.isConfirmed) return batal;
+    for (;;) {
+      Swal.fire({ title: 'Memeriksa…', text: 'Tunggu sebentar, pilih Izinkan bila diminta.', allowOutsideClick: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
+      const cekKamera = navigator.mediaDevices?.getUserMedia
+        ? navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } }).then(a => { a.getTracks().forEach(t => t.stop()); return ''; }, e => e.name === 'NotAllowedError'
+          ? 'Izin kamera ditolak. Ketuk ikon di kiri alamat web > Izin > Kamera > Izinkan, lalu muat ulang.'
+          : 'Kamera tidak bisa dibuka. Tutup aplikasi lain yang memakai kamera.')
+        : Promise.resolve('Browser ini tidak mendukung kamera. Buka di Chrome atau Safari.');
+      const [kamera, lokasi] = await Promise.all([cekKamera, posisi()]);
+      const gps = !lokasi ? saranGps() : lokasi.akurasi > 50 ? 'GPS kurang akurat. Aktifkan Lokasi Akurat dan pindah ke tempat terbuka.' : '';
+      let tolak = '';
+      if (!gps && !kamera) {
+        const j = await apiLama('login', { ...data, lokasi });
+        if (j.sukses) {
+          await Swal.fire({ icon: 'success', title: 'GPS & kamera siap', text: 'Masuk ke beranda…', timer: 1200, showConfirmButton: false });
+          return j;
+        }
+        tolak = j.pesan;
+      }
+      navigator.vibrate?.(200);
+      const baris = (nama, salah) => `<p style="text-align:left">${salah ? '❌' : '✅'} <b>${nama}</b>${salah ? '<br>' + esc(salah) : ''}</p>`;
+      const lagi = await Swal.fire({ icon: 'warning', title: 'Belum bisa masuk', html: baris('GPS', gps) + baris('Kamera', kamera) + (tolak ? baris('Server', tolak) : ''), confirmButtonText: 'Cek ulang', showCancelButton: true, cancelButtonText: 'Batal', allowOutsideClick: false });
+      if (!lagi.isConfirmed) return batal;
+    }
   };
   navigator.permissions?.query({ name: 'geolocation' }).then(s => { if (s.state === 'granted') pantau(); }).catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.hidden) henti(); });
